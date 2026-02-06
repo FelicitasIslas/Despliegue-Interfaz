@@ -1,0 +1,1 @@
+ C:\\Users\\Islas\\Mascote\\Despliegue-Interfaz\\login_responsivo\\build\\fb82413a4db9ff592ab1e1c4efb027b8\\dart_build_result.json: 

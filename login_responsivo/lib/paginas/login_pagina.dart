@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../paginas/inicio_pagina.dart';
+import '../paginas/registro_pagina.dart';
 import '../widgets/campo_texto.dart';
 import '../widgets/boton_principal.dart';
 
@@ -30,26 +33,27 @@ class _LoginPaginaState extends State<LoginPagina> {
 
     setState(() => cargando = true);
 
-    // Simulación de llamada (aquí iría tu API)
-    await Future.delayed(const Duration(seconds: 1));
+    final prefs = await SharedPreferences.getInstance();
+    final correoGuardado = prefs.getString('usuario_correo');
+    final contrasenaGuardada = prefs.getString('usuario_contrasena');
+
+    await Future.delayed(const Duration(seconds: 1)); // simulación
 
     setState(() => cargando = false);
 
     final correo = controladorCorreo.text.trim();
     final contrasena = controladorContrasena.text;
 
-    final correcto = (correo == "demo@demo.com" && contrasena == "123456");
-
     if (!mounted) return;
 
-    if (correcto) {
+    if (correo == correoGuardado && contrasena == contrasenaGuardada) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const InicioPagina()),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Correo o contraseña incorrectos")),
+        const SnackBar(content: Text("❌ Correo o contraseña incorrectos")),
       );
     }
   }
@@ -62,7 +66,6 @@ class _LoginPaginaState extends State<LoginPagina> {
           final ancho = restricciones.maxWidth;
           final esPantallaGrande = ancho >= 900;
 
-          // Ajustes responsivos
           final anchoTarjeta = esPantallaGrande ? 420.0 : ancho * 0.92;
           final padding = esPantallaGrande ? 28.0 : 20.0;
 
@@ -89,13 +92,16 @@ class _LoginPaginaState extends State<LoginPagina> {
                         children: [
                           const Text(
                             "Iniciar sesión",
-                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           const SizedBox(height: 16),
 
                           CampoTexto(
                             etiqueta: "Correo",
-                            hint: "demo@demo.com",
+                            hint: "correo@ejemplo.com",
                             controlador: controladorCorreo,
                             tipoTeclado: TextInputType.emailAddress,
                             validador: (valor) {
@@ -105,6 +111,7 @@ class _LoginPaginaState extends State<LoginPagina> {
                               return null;
                             },
                           ),
+
                           const SizedBox(height: 12),
 
                           CampoTexto(
@@ -113,7 +120,8 @@ class _LoginPaginaState extends State<LoginPagina> {
                             controlador: controladorContrasena,
                             esContrasena: true,
                             ocultar: ocultarContrasena,
-                            alCambiarOcultar: () => setState(() => ocultarContrasena = !ocultarContrasena),
+                            alCambiarOcultar: () =>
+                                setState(() => ocultarContrasena = !ocultarContrasena),
                             validador: (valor) {
                               final v = valor ?? "";
                               if (v.isEmpty) return "Ingresa tu contraseña";
@@ -130,10 +138,18 @@ class _LoginPaginaState extends State<LoginPagina> {
                             alPresionar: iniciarSesion,
                           ),
 
-                          const SizedBox(height: 10),
-                          const Text(
-                            "Demo: demo@demo.com / 123456",
-                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                          const SizedBox(height: 12),
+
+                          TextButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const RegistroPagina(),
+                                ),
+                              );
+                            },
+                            child: const Text("¿No tienes cuenta? Regístrate"),
                           ),
                         ],
                       ),
